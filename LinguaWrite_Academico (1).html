@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinguaWrite Académico · UNEMI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0e1117;--ink2:#2d3340;--ink3:#5a6277;
+  --cream:#f7f5ef;--paper:#ffffff;
+  --teal:#0d7a65;--teal-l:#e0f4ef;--teal-d:#085549;
+  --coral:#c94e35;--coral-l:#fce8e4;
+  --gold:#b87d18;--gold-l:#fdf3dc;
+  --blue:#1e5fa8;--blue-l:#e4edfa;
+  --purple:#5b3ea8;--purple-l:#eeebfb;
+  --green:#2d7a3a;--green-l:#e3f5e5;
+  --red:#b52d2d;--red-l:#fce4e4;
+  --border:#e2dfd6;
+  --r:14px;--rs:8px;
+  --shadow:0 2px 12px rgba(14,17,23,.08);
+  --shadow-md:0 6px 28px rgba(14,17,23,.13);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;line-height:1.6;}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;line-height:1.2;}
+
+/* ── SCREEN SYSTEM ─────────────────────────────────── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── HOME ──────────────────────────────────────────── */
+#home{background:var(--cream);align-items:center;justify-content:center;padding:2rem 1.5rem;}
+.home-inner{max-width:640px;width:100%;text-align:center;}
+.logo-badge{display:inline-flex;align-items:center;gap:10px;background:var(--teal);color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;border-radius:99px;margin-bottom:2rem;}
+.logo-badge span{font-size:18px;}
+.home-title{font-size:clamp(2.4rem,6vw,3.8rem);font-weight:800;color:var(--ink);margin-bottom:.75rem;letter-spacing:-.02em;}
+.home-title em{color:var(--teal);font-style:normal;}
+.home-sub{font-size:1.05rem;color:var(--ink3);max-width:440px;margin:0 auto 2.5rem;}
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:2.5rem;text-align:left;}
+.mod-card{background:var(--paper);border:1.5px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;position:relative;overflow:hidden;}
+.mod-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s;}
+.mod-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.mod-card:hover::before{opacity:1;}
+.mod-icon{font-size:26px;margin-bottom:10px;display:block;}
+.mod-name{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.mod-desc{font-size:.78rem;color:var(--ink3);line-height:1.4;}
+.mod-badge{position:absolute;top:10px;right:10px;font-size:.65rem;font-weight:700;font-family:'Syne',sans-serif;padding:3px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;}
+.m1{border-color:#b8dcd5;} .m1 .mod-name{color:var(--teal);} .m1 .mod-badge{background:var(--teal-l);color:var(--teal-d);}
+.m2{border-color:#ddbba8;} .m2 .mod-name{color:var(--coral);} .m2 .mod-badge{background:var(--coral-l);color:var(--coral);}
+.m3{border-color:#c8d8f0;} .m3 .mod-name{color:var(--blue);} .m3 .mod-badge{background:var(--blue-l);color:var(--blue);}
+.m4{border-color:#c8bfed;} .m4 .mod-name{color:var(--purple);} .m4 .mod-badge{background:var(--purple-l);color:var(--purple);}
+.m5{border-color:#b8d5bc;} .m5 .mod-name{color:var(--green);} .m5 .mod-badge{background:var(--green-l);color:var(--green);}
+.btn-start{background:var(--teal);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;padding:16px 40px;border-radius:99px;cursor:pointer;letter-spacing:.02em;transition:background .15s,transform .1s;display:inline-block;}
+.btn-start:hover{background:var(--teal-d);transform:scale(1.02);}
+.score-bar{display:flex;justify-content:center;gap:2rem;margin-bottom:2rem;flex-wrap:wrap;}
+.score-item{text-align:center;}
+.score-num{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--ink);}
+.score-lbl{font-size:.75rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;}
+
+/* ── GAME SCREEN ────────────────────────────────────── */
+#game{background:var(--cream);padding:0;}
+.game-top{background:var(--paper);border-bottom:1.5px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.game-mod-tag{font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:5px 12px;border-radius:99px;}
+.game-q-counter{font-size:.85rem;color:var(--ink3);margin-left:auto;}
+.progress-track{height:5px;background:var(--border);border-radius:99px;overflow:hidden;flex:1;min-width:100px;}
+.progress-fill{height:100%;border-radius:99px;transition:width .4s ease;background:var(--teal);}
+.pts-display{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;color:var(--teal);}
+.game-body{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1.5rem;}
+.question-card{background:var(--paper);border:1.5px solid var(--border);border-radius:var(--r);padding:2rem;max-width:680px;width:100%;box-shadow:var(--shadow);}
+.q-type-label{font-family:'Syne',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:1rem;display:flex;align-items:center;gap:6px;}
+.q-type-label::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;}
+.q-text{font-size:1.08rem;font-weight:500;color:var(--ink);margin-bottom:1.5rem;line-height:1.55;}
+.q-text strong{color:var(--teal);}
+/* Multiple choice */
+.choices{display:flex;flex-direction:column;gap:10px;}
+.choice-btn{background:var(--cream);border:1.5px solid var(--border);border-radius:var(--rs);padding:14px 18px;text-align:left;font-family:'DM Sans',sans-serif;font-size:.95rem;color:var(--ink);cursor:pointer;transition:background .12s,border-color .12s,transform .1s;display:flex;align-items:center;gap:12px;}
+.choice-btn:hover:not(:disabled){background:var(--teal-l);border-color:var(--teal);transform:translateX(4px);}
+.choice-btn .choice-letter{font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .12s,color .12s;}
+.choice-btn:hover:not(:disabled) .choice-letter{background:var(--teal);color:#fff;}
+.choice-btn.correct{background:var(--green-l);border-color:var(--green);}
+.choice-btn.correct .choice-letter{background:var(--green);color:#fff;}
+.choice-btn.wrong{background:var(--red-l);border-color:var(--red);}
+.choice-btn.wrong .choice-letter{background:var(--red);color:#fff;}
+.choice-btn:disabled{cursor:default;transform:none;}
+/* Fill blank */
+.fill-wrap{display:flex;flex-direction:column;gap:12px;}
+.fill-sentence{font-size:1.1rem;line-height:1.8;color:var(--ink);}
+.fill-input{border:2px solid var(--border);border-radius:var(--rs);padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--ink);background:var(--cream);width:100%;transition:border-color .15s;outline:none;}
+.fill-input:focus{border-color:var(--teal);}
+.fill-input.correct{border-color:var(--green);background:var(--green-l);}
+.fill-input.wrong{border-color:var(--red);background:var(--red-l);}
+/* Order words */
+.word-pool{display:flex;flex-wrap:wrap;gap:8px;padding:16px;background:var(--cream);border-radius:var(--rs);border:1.5px dashed var(--border);min-height:56px;}
+.word-chip{background:var(--paper);border:1.5px solid var(--border);border-radius:6px;padding:7px 13px;font-size:.9rem;cursor:pointer;transition:background .12s,border-color .12s,transform .1s;user-select:none;}
+.word-chip:hover{background:var(--teal-l);border-color:var(--teal);transform:scale(1.04);}
+.word-chip.placed{opacity:.35;cursor:default;transform:none;}
+.word-chip.selected-chip{background:var(--teal-l);border-color:var(--teal);}
+.answer-zone{display:flex;flex-wrap:wrap;gap:8px;padding:16px;background:var(--blue-l);border-radius:var(--rs);border:1.5px solid var(--blue);min-height:56px;}
+.answer-chip{background:var(--paper);border:1.5px solid var(--blue);border-radius:6px;padding:7px 13px;font-size:.9rem;cursor:pointer;}
+.answer-chip:hover{background:var(--red-l);border-color:var(--red);}
+.zone-label{font-size:.75rem;font-family:'Syne',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);margin-bottom:6px;}
+/* Classify */
+.classify-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.classify-col{border:1.5px solid var(--border);border-radius:var(--rs);overflow:hidden;}
+.classify-header{padding:10px 14px;font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-align:center;}
+.classify-drop{min-height:80px;padding:10px;display:flex;flex-direction:column;gap:8px;}
+.classify-item{background:var(--paper);border:1.5px solid var(--border);border-radius:6px;padding:8px 12px;font-size:.88rem;cursor:pointer;transition:all .12s;}
+/* Submit btn */
+.btn-check{background:var(--teal);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;padding:13px 30px;border-radius:99px;cursor:pointer;margin-top:1.5rem;transition:background .15s;letter-spacing:.02em;}
+.btn-check:hover{background:var(--teal-d);}
+.btn-check:disabled{background:var(--border);color:var(--ink3);cursor:default;}
+/* Feedback */
+.feedback-box{margin-top:1.25rem;padding:14px 18px;border-radius:var(--rs);font-size:.9rem;line-height:1.5;display:none;}
+.feedback-box.show{display:block;}
+.feedback-box.ok{background:var(--green-l);border:1.5px solid var(--green);color:var(--green);}
+.feedback-box.ko{background:var(--red-l);border:1.5px solid var(--red);color:var(--red);}
+.feedback-box strong{font-family:'Syne',sans-serif;}
+.btn-next{background:var(--ink);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;padding:11px 26px;border-radius:99px;cursor:pointer;margin-top:12px;transition:background .15s;}
+.btn-next:hover{background:var(--ink2);}
+/* Tip card */
+.tip-card{background:var(--gold-l);border:1.5px solid #e0c070;border-radius:var(--rs);padding:12px 16px;font-size:.85rem;color:#7a5010;margin-top:1rem;display:none;}
+.tip-card.show{display:block;}
+.tip-card strong{font-family:'Syne',sans-serif;}
+
+/* ── RESULTS ────────────────────────────────────────── */
+#results{align-items:center;justify-content:center;padding:2rem 1.5rem;}
+.result-card{background:var(--paper);border:1.5px solid var(--border);border-radius:var(--r);padding:2.5rem;max-width:560px;width:100%;text-align:center;box-shadow:var(--shadow-md);}
+.result-emoji{font-size:3.5rem;margin-bottom:.75rem;}
+.result-title{font-size:1.8rem;font-weight:800;margin-bottom:.5rem;}
+.result-score{font-size:3.5rem;font-weight:800;color:var(--teal);font-family:'Syne',sans-serif;line-height:1;}
+.result-label{font-size:.85rem;color:var(--ink3);margin-bottom:1.5rem;text-transform:uppercase;letter-spacing:.07em;font-family:'Syne',sans-serif;}
+.breakdown{text-align:left;border-top:1px solid var(--border);padding-top:1.25rem;margin-top:1.25rem;}
+.break-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.88rem;}
+.break-icon{font-size:18px;width:28px;text-align:center;}
+.break-name{flex:1;color:var(--ink2);}
+.break-pts{font-family:'Syne',sans-serif;font-weight:700;color:var(--teal);}
+.result-msg{background:var(--teal-l);border-radius:var(--rs);padding:14px 18px;font-size:.9rem;color:var(--teal-d);margin-top:1.25rem;text-align:left;line-height:1.5;}
+.btn-replay{background:var(--teal);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;padding:14px 36px;border-radius:99px;cursor:pointer;margin-top:1.5rem;transition:background .15s;}
+.btn-replay:hover{background:var(--teal-d);}
+.btn-home{background:transparent;color:var(--ink3);border:1.5px solid var(--border);font-family:'Syne',sans-serif;font-size:.85rem;font-weight:600;padding:11px 26px;border-radius:99px;cursor:pointer;margin-top:.75rem;transition:all .15s;}
+.btn-home:hover{border-color:var(--ink3);color:var(--ink);}
+
+/* ── ANIMATIONS ─────────────────────────────────────── */
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes slideup{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.pop{animation:pop .3s ease forwards;}
+.shake{animation:shake .35s ease;}
+.slideup{animation:slideup .3s ease forwards;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="home" class="screen active">
+  <div class="home-inner">
+    <div class="logo-badge"><span>✍️</span> UNEMI · Facultad de Educación</div>
+    <h1 class="home-title">Lingua<em>Write</em><br>Académico</h1>
+    <p class="home-sub">Practica las habilidades de escritura académica que más necesitas: ortografía, puntuación, conectores, párrafos y redacción.</p>
+
+    <div class="score-bar" id="home-stats">
+      <div class="score-item"><div class="score-num" id="stat-pts">0</div><div class="score-lbl">Puntos totales</div></div>
+      <div class="score-item"><div class="score-num" id="stat-played">0</div><div class="score-lbl">Partidas</div></div>
+      <div class="score-item"><div class="score-num" id="stat-best">—</div><div class="score-lbl">Mejor puntaje</div></div>
+    </div>
+
+    <div class="modules-grid">
+      <div class="mod-card m1" onclick="startModule(0)">
+        <span class="mod-icon">📝</span>
+        <span class="mod-badge">72% falla</span>
+        <div class="mod-name">Ortografía</div>
+        <div class="mod-desc">Tildes, acentuación y reglas básicas</div>
+      </div>
+      <div class="mod-card m2" onclick="startModule(1)">
+        <span class="mod-icon">⏺️</span>
+        <span class="mod-badge">68% falla</span>
+        <div class="mod-name">Puntuación</div>
+        <div class="mod-desc">Coma, punto, dos puntos y punto y coma</div>
+      </div>
+      <div class="mod-card m3" onclick="startModule(2)">
+        <span class="mod-icon">🔗</span>
+        <span class="mod-badge">65% falla</span>
+        <div class="mod-name">Conectores</div>
+        <div class="mod-desc">Cohesión y marcadores del discurso</div>
+      </div>
+      <div class="mod-card m4" onclick="startModule(3)">
+        <span class="mod-icon">📄</span>
+        <span class="mod-badge">67% falla</span>
+        <div class="mod-name">Párrafos</div>
+        <div class="mod-desc">Estructura, idea principal y argumentos</div>
+      </div>
+      <div class="mod-card m5" onclick="startModule(4)">
+        <span class="mod-icon">🎯</span>
+        <span class="mod-badge">MIX</span>
+        <div class="mod-name">Desafío final</div>
+        <div class="mod-desc">Todos los módulos combinados</div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startModule(4)">Comenzar desafío completo →</button>
+  </div>
+</div>
+
+<!-- ═══════════ GAME ═══════════ -->
+<div id="game" class="screen">
+  <div class="game-top">
+    <span class="game-mod-tag" id="mod-tag"></span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <span class="game-q-counter" id="q-counter"></span>
+    <span class="pts-display" id="pts-live">⭐ 0 pts</span>
+  </div>
+  <div class="game-body">
+    <div class="question-card" id="q-card">
+      <div class="q-type-label" id="q-type-lbl"></div>
+      <div class="q-text" id="q-text"></div>
+      <div id="q-area"></div>
+      <div class="feedback-box" id="feedback"></div>
+      <div class="tip-card" id="tip-box"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:1.25rem;">
+        <button class="btn-check" id="btn-check" onclick="checkAnswer()">Verificar</button>
+        <button class="btn-next" id="btn-next" onclick="nextQuestion()" style="display:none">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RESULTS ═══════════ -->
+<div id="results" class="screen">
+  <div class="result-card">
+    <div class="result-emoji" id="res-emoji">🎉</div>
+    <h2 class="result-title" id="res-title">¡Excelente!</h2>
+    <div class="result-score" id="res-score">0</div>
+    <div class="result-label">puntos obtenidos</div>
+    <div class="breakdown" id="res-breakdown"></div>
+    <div class="result-msg" id="res-msg"></div>
+    <br>
+    <button class="btn-replay" onclick="startModule(currentModule)">Jugar de nuevo ↺</button><br>
+    <button class="btn-home" onclick="goHome()">← Volver al inicio</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// QUESTION BANK
+// ══════════════════════════════════════════
+const MODULES = [
+  // ─── 0: ORTOGRAFÍA ──────────────────────
+  {
+    name:"Ortografía y acentuación", color:"var(--teal)", bg:"var(--teal-l)", icon:"📝",
+    questions:[
+      {type:"mc", label:"Selección de opción correcta",
+       q:"¿Cuál de estas palabras está escrita <strong>correctamente</strong>?",
+       choices:["exámen","examen","examén","ézamen"], correct:1,
+       tip:"Las palabras graves (acento en penúltima sílaba) terminadas en vocal, -n o -s no llevan tilde. Examen es grave y termina en -n, por lo tanto no se tilda."},
+      {type:"mc", label:"Regla de tildación",
+       q:"¿Cuál de estas oraciones usa las tildes <strong>correctamente</strong>?",
+       choices:["El análisis de los datos fué claro.","El analísis de los datos fue claro.","El análisis de los datos fue claro.","El analisis de los datos fué claro."],correct:2,
+       tip:"'Análisis' es esdrújula (acento en antepenúltima sílaba) y siempre lleva tilde. 'Fue' es monosílabo y según la RAE los monosílabos no se tildan."},
+      {type:"fill", label:"Completa la palabra",
+       q:"Escribe correctamente la palabra que falta: «La investigación requiere un buen ___ conceptual.»",
+       blanks:["marco"],
+       tip:"'Marco' es grave terminada en vocal, no lleva tilde."},
+      {type:"mc", label:"Diferencia por tilde",
+       q:"¿Qué significa <strong>«sé»</strong> con tilde en: «Sé que el informe es importante»?",
+       choices:["Pronombre reflexivo","Forma del verbo saber o ser","Artículo determinado","Conjunción adversativa"],correct:1,
+       tip:"'Sé' con tilde es forma del verbo saber (yo sé) o del verbo ser (sé tú). Sin tilde, 'se' es pronombre."},
+      {type:"mc", label:"Palabras esdrújulas",
+       q:"¿Cuál de estas opciones contiene <strong>solo</strong> palabras esdrújulas bien tildadas?",
+       choices:["académico, último, síntesis","academico, ultimo, síntesis","académico, último, sintesis","academíco, último, síntesis"],correct:0,
+       tip:"Las palabras esdrújulas (acento en antepenúltima sílaba) siempre llevan tilde sin excepción."},
+      {type:"mc", label:"Uso de mayúsculas",
+       q:"¿Qué opción usa correctamente las mayúsculas en un texto académico?",
+       choices:["El estudio fue realizado en la Universidad estatal de milagro.","El estudio fue realizado en La Universidad Estatal De Milagro.","El estudio fue realizado en la Universidad Estatal de Milagro.","el estudio fue realizado en la Universidad Estatal de Milagro."],correct:2,
+       tip:"Los nombres propios de instituciones llevan mayúscula inicial en cada sustantivo y adjetivo propio. La oración siempre inicia con mayúscula."},
+    ]
+  },
+  // ─── 1: PUNTUACIÓN ──────────────────────
+  {
+    name:"Signos de puntuación", color:"var(--coral)", bg:"var(--coral-l)", icon:"⏺️",
+    questions:[
+      {type:"mc", label:"Uso de la coma",
+       q:"¿Cuál oración usa la coma <strong>correctamente</strong>?",
+       choices:["Sin embargo los resultados fueron positivos.","Sin embargo, los resultados fueron positivos.","Los resultados, sin embargo fueron positivos.","Los resultados fueron, positivos sin embargo."],correct:1,
+       tip:"Los conectores adversativos como 'sin embargo', 'no obstante', 'por tanto' se separan con coma cuando van al inicio de la oración."},
+      {type:"mc", label:"Punto y seguido vs. aparte",
+       q:"¿Cuándo se usa el <strong>punto y aparte</strong>?",
+       choices:["Al final de cada oración dentro del mismo párrafo","Al separar ideas que continúan el mismo tema","Al cambiar de tema o iniciar un nuevo párrafo","Antes de una cita textual"],correct:2,
+       tip:"El punto y aparte indica cambio de párrafo, es decir, un nuevo conjunto de ideas. El punto y seguido une oraciones del mismo párrafo."},
+      {type:"fill", label:"Coloca el signo correcto",
+       q:"Completa con el signo de puntuación que falta: «El diagnóstico reveló tres problemas___ ortografía, puntuación y coherencia.»",
+       blanks:[":"],
+       tip:"Los dos puntos (:) se usan para introducir una enumeración o una explicación de lo que se acaba de mencionar."},
+      {type:"mc", label:"Punto y coma",
+       q:"¿En cuál oración el punto y coma está usado <strong>correctamente</strong>?",
+       choices:["Los estudiantes leyeron; el texto asignado.","El informe fue claro; sin embargo, faltaron evidencias.","Los datos fueron; analizados estadísticamente.","El primer paso es; planificar el texto."],correct:1,
+       tip:"El punto y coma se usa antes de conectores adversativos como 'sin embargo', 'no obstante', 'por ello', cuando introducen una cláusula larga."},
+      {type:"mc", label:"Signos de interrogación",
+       q:"¿Cuál es el uso correcto de los signos de interrogación en español?",
+       choices:["Siempre van al final: «¿Qué aprendiste?»","Siempre al inicio: «¿Qué aprendiste»","Al inicio y al final: «¿Qué aprendiste?»","Solo en preguntas indirectas"],correct:2,
+       tip:"El español es el único idioma que usa signo de interrogación de apertura (¿) al inicio y de cierre (?) al final de la pregunta."},
+    ]
+  },
+  // ─── 2: CONECTORES ──────────────────────
+  {
+    name:"Conectores discursivos", color:"var(--blue)", bg:"var(--blue-l)", icon:"🔗",
+    questions:[
+      {type:"mc", label:"Conector de causa",
+       q:"Elige el conector que indica <strong>causa</strong>: «Los estudiantes no revisan sus textos ___ desconocen las estrategias de corrección.»",
+       choices:["sin embargo","por lo tanto","debido a que","aunque"],correct:2,
+       tip:"'Debido a que', 'puesto que', 'ya que', 'porque' son conectores causales. Introducen la razón o causa de lo que se dice."},
+      {type:"mc", label:"Conector de contraste",
+       q:"¿Qué conector expresa <strong>contraste</strong> entre dos ideas?",
+       choices:["además","por lo tanto","asimismo","no obstante"],correct:3,
+       tip:"Los conectores de contraste o adversativos son: sin embargo, no obstante, a pesar de, aunque, pero, sino. Introducen una idea opuesta a la anterior."},
+      {type:"order", label:"Ordena el párrafo",
+       q:"Ordena estas oraciones para formar un <strong>párrafo coherente</strong>:",
+       words:["En primer lugar, deben planificar el texto.","Finalmente, lo revisan antes de entregarlo.","Los estudiantes siguen tres pasos al escribir.","Luego, redactan un borrador."],
+       correct:[2,0,3,1],
+       tip:"Un párrafo coherente tiene una oración temática al inicio, luego el desarrollo en orden lógico y una conclusión al final."},
+      {type:"mc", label:"Conector de conclusión",
+       q:"Elige el conector más adecuado: «Los datos mostraron deficiencias graves ___, se recomienda implementar talleres.»",
+       choices:["sin embargo","por consiguiente","aunque","además"],correct:1,
+       tip:"'Por consiguiente', 'en consecuencia', 'por lo tanto', 'en conclusión' son conectores consecutivos o de conclusión. Introducen la consecuencia lógica de lo anterior."},
+      {type:"classify", label:"Clasifica los conectores",
+       q:"Arrastra cada conector a su categoría correcta:",
+       categories:["Adición","Contraste","Conclusión"],
+       items:[
+         {text:"además",cat:0},{text:"sin embargo",cat:1},{text:"por ende",cat:2},
+         {text:"asimismo",cat:0},{text:"no obstante",cat:1},{text:"en consecuencia",cat:2}
+       ],
+       tip:"Conocer la función de cada conector te permite conectar ideas con precisión. Los de adición suman información, los de contraste oponen ideas, y los de conclusión cierran el argumento."},
+    ]
+  },
+  // ─── 3: PÁRRAFOS ────────────────────────
+  {
+    name:"Estructura de párrafos", color:"var(--purple)", bg:"var(--purple-l)", icon:"📄",
+    questions:[
+      {type:"mc", label:"Idea principal",
+       q:"Lee el párrafo y elige la <strong>oración que contiene la idea principal</strong>:<br><br>«(A) La escritura académica exige dominio del registro formal. (B) Los estudiantes de primer semestre frecuentemente mezclan coloquialismos con vocabulario científico. (C) Esto dificulta la comprensión del texto. (D) Por ello, es necesario practicar con modelos de escritura académica.»",
+       choices:["Oración A","Oración B","Oración C","Oración D"],correct:0,
+       tip:"La idea principal es la oración que enuncia el tema central del párrafo. Las demás oraciones la desarrollan, explican o argumentan."},
+      {type:"mc", label:"Estructura del párrafo",
+       q:"¿Cuál es el orden correcto de los elementos de un párrafo académico bien estructurado?",
+       choices:["Ejemplos → Idea principal → Conclusión","Idea principal → Argumentos/evidencias → Conclusión del párrafo","Conclusión → Idea principal → Argumentos","Argumentos → Conclusión → Idea principal"],correct:1,
+       tip:"Un párrafo académico modelo: (1) Oración temática con la idea principal, (2) Oraciones de desarrollo con argumentos o evidencias, (3) Oración de cierre que sintetiza o concluye."},
+      {type:"mc", label:"Error de coherencia",
+       q:"¿Cuál oración <strong>NO</strong> pertenece a este párrafo sobre lectura académica?<br><br>«La lectura voluntaria es clave en la formación universitaria. Quienes leen con frecuencia amplían su vocabulario académico. Además, mejoran su capacidad argumentativa. <em>[?]</em>»",
+       choices:["La práctica constante consolida estas habilidades.","El fútbol es el deporte más popular del Ecuador.","La lectura también fortalece la comprensión de textos complejos.","Por ello, los docentes recomiendan leer al menos dos textos semanales."],correct:1,
+       tip:"La coherencia textual exige que todas las oraciones de un párrafo estén relacionadas con el mismo tema. Una oración fuera del tema rompe la unidad temática."},
+      {type:"fill", label:"Completa la oración temática",
+       q:"Completa la oración temática de este párrafo: «___ es fundamental para producir textos académicos de calidad.»",
+       blanks:["La planificación previa"],
+       tip:"La oración temática debe mencionar claramente el tema central del párrafo. 'La planificación previa' es una respuesta válida; también se aceptan: 'Organizar las ideas', 'El proceso de escritura', etc."},
+      {type:"mc", label:"Párrafo mal estructurado",
+       q:"¿Cuál es el principal problema de este texto?: «El informe tenía errores. Faltaba la conclusión. El título era muy largo. No había bibliografía. La introducción tampoco estaba bien.»",
+       choices:["Usa vocabulario muy técnico","No tiene conectores ni hilo argumentativo; es solo una lista de problemas","Tiene demasiadas ideas en un solo párrafo","El tono es demasiado formal"],correct:1,
+       tip:"Una secuencia de oraciones sin conectores y sin hilo lógico no forma un párrafo: es solo una lista. Los conectores y la progresión temática son indispensables para la cohesión."},
+    ]
+  },
+];
+
+// ─── Desafío final: mezcla todos ──────────────────────
+const MIX_MODULE = {
+  name:"Desafío final — Módulo completo", color:"var(--gold)", bg:"var(--gold-l)", icon:"🎯",
+  questions: [
+    ...MODULES[0].questions.slice(0,2),
+    ...MODULES[1].questions.slice(0,2),
+    ...MODULES[2].questions.slice(0,2),
+    ...MODULES[3].questions.slice(0,2),
+    MODULES[0].questions[2],
+    MODULES[2].questions[2],
+  ]
+};
+MODULES.push(MIX_MODULE);
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let currentModule=4, questions=[], qi=0, score=0, answered=false;
+let modScores=[];
+let stats={totalPts:0,played:0,best:null};
+let selectedOrder=[], classifyState={};
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goHome(){updateHomeStats();show('home');}
+
+function updateHomeStats(){
+  document.getElementById('stat-pts').textContent=stats.totalPts;
+  document.getElementById('stat-played').textContent=stats.played;
+  document.getElementById('stat-best').textContent=stats.best!==null?stats.best+'pts':'—';
+}
+
+// ══════════════════════════════════════════
+// START MODULE
+// ══════════════════════════════════════════
+function startModule(mi){
+  currentModule=mi;
+  const mod=MODULES[mi];
+  questions=[...mod.questions].sort(()=>Math.random()-.5).slice(0,Math.min(8,mod.questions.length));
+  qi=0; score=0; modScores=questions.map(()=>null); answered=false;
+  const tag=document.getElementById('mod-tag');
+  tag.textContent=mod.icon+' '+mod.name;
+  tag.style.background=mod.bg; tag.style.color=mod.color;
+  document.getElementById('pts-live').textContent='⭐ 0 pts';
+  show('game');
+  renderQuestion();
+}
+
+// ══════════════════════════════════════════
+// RENDER QUESTION
+// ══════════════════════════════════════════
+function renderQuestion(){
+  const q=questions[qi];
+  answered=false;
+  selectedOrder=[];
+  classifyState={};
+
+  // Progress
+  const pct=((qi)/questions.length)*100;
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('q-counter').textContent=`${qi+1} / ${questions.length}`;
+
+  // Header
+  document.getElementById('q-type-lbl').textContent=q.label||q.type.toUpperCase();
+  document.getElementById('q-text').innerHTML=q.q;
+
+  // Feedback reset
+  const fb=document.getElementById('feedback');
+  fb.className='feedback-box'; fb.innerHTML='';
+  const tip=document.getElementById('tip-box');
+  tip.className='tip-card'; tip.innerHTML='';
+
+  // Buttons
+  document.getElementById('btn-check').style.display='inline-block';
+  document.getElementById('btn-check').disabled=false;
+  document.getElementById('btn-next').style.display='none';
+
+  // Card animation
+  const card=document.getElementById('q-card');
+  card.classList.remove('slideup');
+  void card.offsetWidth;
+  card.classList.add('slideup');
+
+  const area=document.getElementById('q-area');
+  area.innerHTML='';
+
+  if(q.type==='mc') renderMC(q,area);
+  else if(q.type==='fill') renderFill(q,area);
+  else if(q.type==='order') renderOrder(q,area);
+  else if(q.type==='classify') renderClassify(q,area);
+}
+
+// ── Multiple choice ──────────────────────
+function renderMC(q,area){
+  const wrap=document.createElement('div');
+  wrap.className='choices';
+  const letters='ABCD';
+  q.choices.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.innerHTML=`<span class="choice-letter">${letters[i]}</span>${c}`;
+    btn.dataset.idx=i;
+    btn.onclick=function(){
+      wrap.querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('selected-choice'));
+      this.classList.add('selected-choice');
+    };
+    wrap.appendChild(btn);
+  });
+  area.appendChild(wrap);
+}
+
+// ── Fill blank ───────────────────────────
+function renderFill(q,area){
+  const wrap=document.createElement('div');
+  wrap.className='fill-wrap';
+  q.blanks.forEach((b,i)=>{
+    const inp=document.createElement('input');
+    inp.className='fill-input';
+    inp.placeholder='Escribe tu respuesta aquí…';
+    inp.dataset.idx=i;
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer();});
+    wrap.appendChild(inp);
+  });
+  area.appendChild(wrap);
+}
+
+// ── Order ────────────────────────────────
+function renderOrder(q,area){
+  const shuffled=[...q.words].sort(()=>Math.random()-.5);
+  const poolDiv=document.createElement('div');
+  const ansDiv=document.createElement('div');
+  poolDiv.className='word-pool'; ansDiv.className='answer-zone';
+
+  const lp=document.createElement('div'); lp.className='zone-label'; lp.textContent='Fichas disponibles';
+  const la=document.createElement('div'); la.className='zone-label'; la.textContent='Tu orden (haz clic para agregar / quitar)';
+
+  shuffled.forEach((w,i)=>{
+    const chip=document.createElement('div');
+    chip.className='word-chip';
+    chip.textContent=w;
+    chip.dataset.text=w;
+    chip.dataset.poolIdx=i;
+    chip.onclick=function(){
+      if(this.classList.contains('placed')) return;
+      this.classList.add('placed');
+      // add to answer
+      const ac=document.createElement('div');
+      ac.className='answer-chip';
+      ac.textContent=w;
+      ac.dataset.text=w;
+      ac.dataset.srcIdx=i;
+      ac.onclick=function(){
+        // remove from answer, restore to pool
+        const orig=poolDiv.querySelector(`[data-pool-idx="${this.dataset.srcIdx}"]`);
+        if(orig) orig.classList.remove('placed');
+        this.remove();
+        selectedOrder=Array.from(ansDiv.querySelectorAll('.answer-chip')).map(c=>q.words.indexOf(c.dataset.text));
+      };
+      ansDiv.appendChild(ac);
+      selectedOrder=Array.from(ansDiv.querySelectorAll('.answer-chip')).map(c=>q.words.indexOf(c.dataset.text));
+    };
+    poolDiv.appendChild(chip);
+  });
+
+  area.appendChild(lp);
+  area.appendChild(poolDiv);
+  area.appendChild(la);
+  area.appendChild(ansDiv);
+}
+
+// ── Classify ─────────────────────────────
+function renderClassify(q,area){
+  // Items pool
+  const poolDiv=document.createElement('div');
+  poolDiv.className='word-pool';
+  const lp=document.createElement('div'); lp.className='zone-label'; lp.textContent='Conectores a clasificar (haz clic para seleccionar, luego clic en la categoría)';
+  poolDiv.style.marginBottom='12px';
+
+  let selectedItem=null;
+
+  const catDivs=[];
+  const colors=[['var(--teal-l)','var(--teal)'],['var(--coral-l)','var(--coral)'],['var(--blue-l)','var(--blue)']];
+
+  const grid=document.createElement('div');
+  grid.className='classify-grid';
+  grid.style.gridTemplateColumns=`repeat(${q.categories.length},1fr)`;
+
+  q.categories.forEach((cat,ci)=>{
+    const col=document.createElement('div');
+    col.className='classify-col';
+    col.style.borderColor=colors[ci][1];
+    const hd=document.createElement('div');
+    hd.className='classify-header';
+    hd.style.background=colors[ci][0];
+    hd.style.color=colors[ci][1];
+    hd.textContent=cat;
+    const drop=document.createElement('div');
+    drop.className='classify-drop';
+    drop.dataset.cat=ci;
+    drop.onclick=function(){
+      if(selectedItem===null) return;
+      classifyState[selectedItem]=ci;
+      // move chip
+      const chip=poolDiv.querySelector(`[data-item-idx="${selectedItem}"]`);
+      if(chip){
+        chip.classList.add('placed');
+        const placed=document.createElement('div');
+        placed.className='classify-item';
+        placed.textContent=q.items[selectedItem].text;
+        placed.style.borderColor=colors[ci][1];
+        placed.style.background=colors[ci][0];
+        placed.dataset.itemIdx=selectedItem;
+        placed.onclick=function(){
+          const idx=parseInt(this.dataset.itemIdx);
+          const orig=poolDiv.querySelector(`[data-item-idx="${idx}"]`);
+          if(orig) orig.classList.remove('placed');
+          delete classifyState[idx];
+          this.remove();
+          selectedItem=null;
+        };
+        this.appendChild(placed);
+      }
+      selectedItem=null;
+      poolDiv.querySelectorAll('.word-chip').forEach(c=>c.classList.remove('selected-chip'));
+    };
+    col.appendChild(hd); col.appendChild(drop);
+    grid.appendChild(col);
+    catDivs.push(drop);
+  });
+
+  q.items.forEach((item,ii)=>{
+    const chip=document.createElement('div');
+    chip.className='word-chip';
+    chip.textContent=item.text;
+    chip.dataset.itemIdx=ii;
+    chip.onclick=function(){
+      poolDiv.querySelectorAll('.word-chip').forEach(c=>c.classList.remove('selected-chip'));
+      if(!this.classList.contains('placed')){
+        this.classList.add('selected-chip');
+        selectedItem=ii;
+      }
+    };
+    poolDiv.appendChild(chip);
+  });
+
+  area.appendChild(lp);
+  area.appendChild(poolDiv);
+  area.appendChild(grid);
+}
+
+// ══════════════════════════════════════════
+// CHECK ANSWER
+// ══════════════════════════════════════════
+function checkAnswer(){
+  const q=questions[qi];
+  if(answered) return;
+
+  let correct=false;
+  const area=document.getElementById('q-area');
+
+  if(q.type==='mc'){
+    const sel=area.querySelector('.choice-btn.selected-choice');
+    if(!sel){showMsg('Selecciona una opción antes de verificar.','ko',false);return;}
+    const idx=parseInt(sel.dataset.idx);
+    correct=(idx===q.correct);
+    area.querySelectorAll('.choice-btn').forEach((b,i)=>{
+      b.disabled=true;
+      if(i===q.correct) b.classList.add('correct');
+      else if(i===idx && !correct) b.classList.add('wrong');
+    });
+  } else if(q.type==='fill'){
+    const inputs=area.querySelectorAll('.fill-input');
+    let allCorrect=true;
+    inputs.forEach((inp,i)=>{
+      const val=inp.value.trim().toLowerCase();
+      const exp=(q.blanks[i]||'').toLowerCase();
+      const ok=val===exp||exp.includes(val)&&val.length>3;
+      inp.classList.add(ok?'correct':'wrong');
+      inp.disabled=true;
+      if(!ok){allCorrect=false;inp.value=q.blanks[i];}
+    });
+    correct=allCorrect;
+  } else if(q.type==='order'){
+    const ansDiv=area.querySelector('.answer-zone');
+    const chips=ansDiv.querySelectorAll('.answer-chip');
+    if(chips.length<q.words.length){showMsg('Ordena todas las oraciones antes de verificar.','ko',false);return;}
+    const userOrder=Array.from(chips).map(c=>q.words.indexOf(c.dataset.text));
+    correct=JSON.stringify(userOrder)===JSON.stringify(q.correct);
+    if(!correct){
+      ansDiv.innerHTML='';
+      q.correct.forEach(idx=>{
+        const c=document.createElement('div');
+        c.className='answer-chip';
+        c.style.borderColor='var(--green)';
+        c.style.background='var(--green-l)';
+        c.textContent=q.words[idx];
+        ansDiv.appendChild(c);
+      });
+    }
+  } else if(q.type==='classify'){
+    if(Object.keys(classifyState).length<q.items.length){showMsg('Clasifica todos los conectores antes de verificar.','ko',false);return;}
+    correct=q.items.every((item,i)=>classifyState[i]===item.cat);
+  }
+
+  answered=true;
+  const pts=correct?10:0;
+  score+=pts;
+  modScores[qi]=pts;
+
+  document.getElementById('pts-live').textContent=`⭐ ${score} pts`;
+  document.getElementById('btn-check').style.display='none';
+  document.getElementById('btn-next').style.display='inline-block';
+
+  const fb=document.getElementById('feedback');
+  if(correct){
+    fb.className='feedback-box ok show pop';
+    fb.innerHTML=`<strong>✅ ¡Correcto! +10 puntos</strong><br>${q.tip||''}`;
+  } else {
+    fb.className='feedback-box ko show';
+    document.getElementById('q-card').classList.add('shake');
+    setTimeout(()=>document.getElementById('q-card').classList.remove('shake'),400);
+    fb.innerHTML=`<strong>❌ Respuesta incorrecta.</strong><br>`;
+    if(q.tip) fb.innerHTML+=`<br><strong>Recuerda:</strong> ${q.tip}`;
+  }
+  if(q.tip){
+    const tipBox=document.getElementById('tip-box');
+    tipBox.className='tip-card show';
+    tipBox.innerHTML=`<strong>📌 Tip académico:</strong> ${q.tip}`;
+  }
+}
+
+function showMsg(text,type,block=true){
+  const fb=document.getElementById('feedback');
+  fb.className=`feedback-box ${type} show`;
+  fb.innerHTML=text;
+}
+
+// ══════════════════════════════════════════
+// NEXT QUESTION / RESULTS
+// ══════════════════════════════════════════
+function nextQuestion(){
+  qi++;
+  if(qi>=questions.length){showResults();return;}
+  document.getElementById('btn-next').style.display='none';
+  renderQuestion();
+}
+
+function showResults(){
+  stats.totalPts+=score;
+  stats.played++;
+  if(stats.best===null||score>stats.best) stats.best=score;
+
+  const max=questions.length*10;
+  const pct=Math.round((score/max)*100);
+
+  let emoji='🌟',title='¡Excelente trabajo!',msg='';
+  if(pct>=90){emoji='🏆';title='¡Sobresaliente!';}
+  else if(pct>=70){emoji='🎉';title='¡Muy bien!';}
+  else if(pct>=50){emoji='📚';title='Vas por buen camino';}
+  else{emoji='💪';title='Sigue practicando';}
+
+  document.getElementById('res-emoji').textContent=emoji;
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-score').textContent=score;
+
+  // Breakdown
+  const bd=document.getElementById('res-breakdown');
+  bd.innerHTML='<div style="font-family:\'Syne\',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);margin-bottom:8px;">Detalle por pregunta</div>';
+  questions.forEach((q,i)=>{
+    const row=document.createElement('div');
+    row.className='break-row';
+    row.innerHTML=`<span class="break-icon">${modScores[i]===10?'✅':'❌'}</span><span class="break-name">${q.label||q.type}</span><span class="break-pts">${modScores[i]===10?'+10':'0'} pts</span>`;
+    bd.appendChild(row);
+  });
+
+  // Message
+  const recMap={
+    0:"Dedica tiempo a practicar tildes y acentuación. El 72% de tus compañeros también tiene esta dificultad.",
+    1:"Practica los signos de puntuación insertándolos en textos propios. El 68% de estudiantes tiene este mismo reto.",
+    2:"Crea tu propio banco de conectores clasificados por función y úsalos en cada redacción.",
+    3:"Antes de escribir cualquier texto, haz un esquema: idea principal → argumentos → conclusión.",
+    4:"Continúa practicando todos los módulos. La escritura académica mejora con práctica constante."
+  };
+  const msgDiv=document.getElementById('res-msg');
+  msgDiv.innerHTML=`<strong>💡 Recomendación:</strong> ${recMap[currentModule]||recMap[4]}<br><br><strong>Puntaje:</strong> ${score}/${max} pts (${pct}%)`;
+
+  show('results');
+  updateHomeStats();
+}
+
+// INIT
+updateHomeStats();
+</script>
+</body>
+</html>
